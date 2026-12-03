@@ -60,6 +60,27 @@ const KEY_PILLARS = [
   },
 ];
 
+const CARE_PATHWAY = [
+  {
+    num: 1,
+    title: 'Consultation & Evaluation',
+    desc: 'Specialist review in Orthopedics, Pediatrics, or General Medicine.',
+    image: `${IMG_BASE}pathway-1-consultation.jpg`,
+  },
+  {
+    num: 2,
+    title: 'Diagnostics & Definition',
+    desc: 'In-house lab panels, imaging review, and personalized treatment planning.',
+    image: `${IMG_BASE}pathway-2-diagnostics.jpg`,
+  },
+  {
+    num: 3,
+    title: 'Treatment & Recovery',
+    desc: 'Surgical or medical care followed by structured rehabilitation & reminders.',
+    image: `${IMG_BASE}pathway-3-recovery.jpg`,
+  },
+];
+
 export function HomePage() {
   const [loaderDone, setLoaderDone] = useState(false);
   const [activePillar, setActivePillar] = useState(0);
@@ -249,16 +270,23 @@ export function HomePage() {
               alignItems: 'center',
             }}
           >
-            {/* Left Column: Glossy beveled glass square+circle DIRECTLY ABOVE WHAT WE DO */}
+            {/* Left Column: Clean circular image (no outer square box) DIRECTLY ABOVE WHAT WE DO */}
             <div data-scroll-reveal style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '2.25rem' }}>
-              <div className="gloss-frame-square" style={{ width: 'min(21rem, 78vw)' }}>
-                <div className="gloss-frame-circle">
-                  <img
-                    src={`${IMG_BASE}orthopedic-suite.jpg`}
-                    alt="Dhanya Medical Centre Orthopedic Suite"
-                    style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.94 }}
-                  />
-                </div>
+              <div
+                style={{
+                  width: 'min(19rem, 74vw)',
+                  height: 'min(19rem, 74vw)',
+                  borderRadius: '999px',
+                  overflow: 'hidden',
+                  border: '1.5px solid rgba(255, 255, 255, 0.45)',
+                  boxShadow: '0 24px 60px rgba(0, 28, 28, 0.32)',
+                }}
+              >
+                <img
+                  src={`${IMG_BASE}orthopedic-suite.jpg`}
+                  alt="Dhanya Medical Centre Orthopedic Suite"
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                />
               </div>
 
               <div>
@@ -590,16 +618,16 @@ export function HomePage() {
               alignItems: 'center',
             }}
           >
-            {/* Left vertical clinical visual */}
+            {/* Left vertical clinical visual synced to active Care Pathway step */}
             <div style={{ borderRadius: '1.5rem', overflow: 'hidden', background: '#f2f7f7', boxShadow: '0 24px 60px rgba(0,84,83,0.1)' }}>
               <img
-                src={`${IMG_BASE}pediatric-clinic.jpg`}
-                alt="Pediatric & Family Consultation"
-                style={{ width: '100%', height: '26rem', objectFit: 'cover', display: 'block' }}
+                src={CARE_PATHWAY[activeStep - 1]?.image || CARE_PATHWAY[0].image}
+                alt={CARE_PATHWAY[activeStep - 1]?.title || 'Care Pathway'}
+                style={{ width: '100%', height: '28rem', objectFit: 'cover', display: 'block' }}
               />
             </div>
 
-            {/* Right 3-Step List (Image 7) */}
+            {/* Right 3-Step List */}
             <div>
               <div className="eyebrow-wrappper" style={{ marginBottom: '2.5rem' }}>
                 <div className="eyebrow_dot" />
@@ -607,17 +635,13 @@ export function HomePage() {
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column' }}>
-                {[
-                  [1, 'Consultation & Evaluation', 'Specialist review in Orthopedics, Pediatrics, or General Medicine.'],
-                  [2, 'Diagnostics & Definition', 'In-house lab panels, imaging review, and personalized treatment planning.'],
-                  [3, 'Treatment & Recovery', 'Surgical or medical care followed by structured rehabilitation & reminders.'],
-                ].map(([num, title, desc]) => {
-                  const isAct = activeStep === num;
+                {CARE_PATHWAY.map((step) => {
+                  const isAct = activeStep === step.num;
                   return (
                     <button
-                      key={String(num)}
+                      key={step.num}
                       type="button"
-                      onClick={() => setActiveStep(Number(num))}
+                      onClick={() => setActiveStep(step.num)}
                       style={{
                         textAlign: 'left',
                         background: 'transparent',
@@ -646,11 +670,11 @@ export function HomePage() {
                           marginTop: '0.2rem',
                         }}
                       >
-                        <span className="is-b-s is-tabular" style={{ transform: 'rotate(-45deg)', color: '#005453' }}>{num}</span>
+                        <span className="is-b-s is-tabular" style={{ transform: 'rotate(-45deg)', color: '#005453' }}>{step.num}</span>
                       </div>
                       <div>
-                        <div className="is-t-m is-text-deep-green">{title}</div>
-                        {isAct && <p className="is-b-m is-text-o50" style={{ margin: '0.4rem 0 0' }}>{desc}</p>}
+                        <div className="is-t-m is-text-deep-green">{step.title}</div>
+                        {isAct && <p className="is-b-m is-text-o50" style={{ margin: '0.4rem 0 0' }}>{step.desc}</p>}
                       </div>
                     </button>
                   );
