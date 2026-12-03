@@ -1,6 +1,6 @@
-import Database from 'better-sqlite3';
 import fs from 'node:fs';
 import path from 'node:path';
+import initSqlJs, { type Database as SqlJsDatabase } from 'sql.js';
 
 const isServerless = Boolean(process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME);
 const dbPath =
@@ -12,11 +12,123 @@ if (!fs.existsSync(dataDir)) {
   fs.mkdirSync(dataDir, { recursive: true });
 }
 
-export const db = new Database(dbPath);
-db.pragma('journal_mode = WAL');
-db.pragma('foreign_keys = ON');
+function loadWasmBinary(): ArrayBuffer | undefined {
+  const candidates = [
+    path.resolve(process.cwd(), 'node_modules/sql.js/dist/sql-wasm.wasm'),
+    path.resolve(process.cwd(), 'backend/node_modules/sql.js/dist/sql-wasm.wasm'),
+    '/var/task/backend/node_modules/sql.js/dist/sql-wasm.wasm',
+    '/var/task/node_modules/sql.js/dist/sql-wasm.wasm',
+  ];
+  for (const p of candidates) {
+    if (fs.existsSync(p)) {
+      const buf = fs.readFileSync(p);
+      return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+    }
+  }
+  return undefined;
+}
+
+let sqlDb: SqlJsDatabase | null = null;
+let readyPromise: Promise<void> | null = null;
+
+export async function ensureDbReady(): Promise<void> {
+  if (sqlDb) return;
+  if (!readyPromise) {
+    readyPromise = (async () => {
+      const SQL = await initSqlJs({ wasmBinary: loadWasmBinary() });
+      const initialBytes = fs.existsSync(dbPath) ? new Uint8Array(fs.readFileSync(dbPath)) : undefined;
+      sqlDb = initialBytes ? new SQL.Database(initialBytes) : new SQL.Database();
+    })();
+  }
+  await readyPromise;
+}
+
+function getDb(): SqlJsDatabase {
+  if (!sqlDb) {
+    throw new Error('Database not initialized. Call ensureDbReady() first.');
+  }
+  return sqlDb;
+}
+
+function persist(): void {
+  try {
+    if (sqlDb) fs.writeFileSync(dbPath, Buffer.from(sqlDb.export()));
+  } catch {
+    // Ignore persistence failure on read-only FS
+  }
+}
+
+export const db = {
+  pragma(stmt: string) {
+    getDb().exec(`PRAGMA ${stmt};`);
+  },
+  exec(sql: string) {
+    getDb().exec(sql);
+    persist();
+  },
+  prepare(sql: string) {
+    return {
+      get(...params: any[]) {
+        const stmt = getDb().prepare(sql);
+        try {
+          if (params.length > 0) stmt.bind(params);
+          if (stmt.step()) {
+            return stmt.getAsObject();
+          }
+          return undefined;
+        } finally {
+          stmt.free();
+        }
+      },
+      all(...params: any[]) {
+        const stmt = getDb().prepare(sql);
+        const rows: any[] = [];
+        try {
+          if (params.length > 0) stmt.bind(params);
+          while (stmt.step()) {
+            rows.push(stmt.getAsObject());
+          }
+          return rows;
+        } finally {
+          stmt.free();
+        }
+      },
+      run(...params: any[]) {
+        const database = getDb();
+        const stmt = database.prepare(sql);
+        try {
+          if (params.length > 0) stmt.bind(params);
+          stmt.step();
+        } finally {
+          stmt.free();
+        }
+        const idRes = database.exec('SELECT last_insert_rowid() as id, changes() as ch');
+        const lastInsertRowid = Number(idRes[0]?.values?.[0]?.[0] ?? 0);
+        const changes = Number(idRes[0]?.values?.[0]?.[1] ?? 0);
+        persist();
+        return { lastInsertRowid, changes };
+      },
+    };
+  },
+  transaction<T>(fn: () => T) {
+    return () => {
+      const database = getDb();
+      database.exec('BEGIN TRANSACTION;');
+      try {
+        const result = fn();
+        database.exec('COMMIT;');
+        persist();
+        return result;
+      } catch (err) {
+        database.exec('ROLLBACK;');
+        throw err;
+      }
+    };
+  },
+};
 
 export function initializeDatabase(): void {
+  db.pragma('foreign_keys = ON');
   db.exec(`
     CREATE TABLE IF NOT EXISTS users (
       id INTEGER PRIMARY KEY AUTOINCREMENT,

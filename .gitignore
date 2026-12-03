@@ -10,3 +10,6 @@ uploads/*
 !uploads/.gitkeep
 data/*
 !data/.gitkeep
+
+# Local Netlify folder
+.netlify
