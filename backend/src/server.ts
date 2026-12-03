@@ -6,14 +6,16 @@ import cookieParser from 'cookie-parser';
 import rateLimit from 'express-rate-limit';
 import path from 'node:path';
 import { initializeDatabase } from './db/database.js';
+import { ensureSeeded } from './db/seedData.js';
 import { authRouter } from './routes/auth.js';
 import { publicRouter } from './routes/public.js';
 import { patientRouter } from './routes/patient.js';
 import { adminRouter } from './routes/admin.js';
 
 initializeDatabase();
+ensureSeeded();
 
-const app = express();
+export const app = express();
 const port = Number(process.env.PORT || 4000);
 const isProd = process.env.NODE_ENV === 'production';
 
@@ -26,7 +28,10 @@ app.use(
   })
 );
 
-const allowedOrigins = (process.env.ALLOWED_ORIGINS || 'http://localhost:5173,http://localhost:5174')
+const allowedOrigins = (
+  process.env.ALLOWED_ORIGINS ||
+  'http://localhost:5173,http://localhost:5174,https://sarveshmsm15.github.io,https://serverdhanya.netlify.app'
+)
   .split(',')
   .map((o) => o.trim())
   .filter(Boolean);
@@ -78,8 +83,10 @@ app.use((err: any, _req: express.Request, res: express.Response, _next: express.
   res.status(status).json({ error: message });
 });
 
-app.listen(port, () => {
-  if (!isProd) {
-    console.log(`Dhanya Medical Centre API running on http://localhost:${port}`);
-  }
-});
+if (!process.env.NETLIFY && !process.env.AWS_LAMBDA_FUNCTION_NAME) {
+  app.listen(port, () => {
+    if (!isProd) {
+      console.log(`Dhanya Medical Centre API running on http://localhost:${port}`);
+    }
+  });
+}

@@ -30,6 +30,7 @@ jobs:
         working-directory: public-web
         env:
           VITE_BASE_PATH: "/dhanya-medical-centre/"
+          VITE_API_URL: "https://serverdhanya.netlify.app/api"
         run: |
           npm ci
           npm run build
@@ -38,6 +39,7 @@ jobs:
         working-directory: admin-dashboard
         env:
           VITE_BASE_PATH: "/dhanya-medical-centre/admin/"
+          VITE_API_URL: "https://serverdhanya.netlify.app/api"
         run: |
           npm ci
           npm run build

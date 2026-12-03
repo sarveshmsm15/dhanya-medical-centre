@@ -2,7 +2,10 @@ import Database from 'better-sqlite3';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const dbPath = process.env.DATABASE_PATH || path.resolve(process.cwd(), 'data', 'dhanya_hospital.db');
+const isServerless = Boolean(process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME);
+const dbPath =
+  process.env.DATABASE_PATH ||
+  (isServerless ? '/tmp/dhanya_hospital.db' : path.resolve(process.cwd(), 'data', 'dhanya_hospital.db'));
 const dataDir = path.dirname(dbPath);
 
 if (!fs.existsSync(dataDir)) {
