@@ -4,7 +4,7 @@ interface Props {
   variant?: 'hero' | 'bubbles' | 'glass';
 }
 
-function drawGlossySphere(
+function drawStudioGlassLens(
   ctx: CanvasRenderingContext2D,
   cx: number,
   cy: number,
@@ -18,56 +18,55 @@ function drawGlossySphere(
   ctx.clip();
 
   if (mode === 'dark-teal') {
-    const g = ctx.createRadialGradient(cx - r * 0.25, cy - r * 0.35, r * 0.1, cx, cy, r);
-    g.addColorStop(0, '#003e3d');
-    g.addColorStop(0.65, '#002424');
-    g.addColorStop(0.92, '#1f6466');
-    g.addColorStop(1, '#7db5b8');
+    const g = ctx.createRadialGradient(cx - r * 0.2, cy - r * 0.35, r * 0.08, cx, cy, r);
+    g.addColorStop(0, '#002c2c');
+    g.addColorStop(0.55, '#014545');
+    g.addColorStop(0.88, '#2d7274');
+    g.addColorStop(1, '#9cc7c9');
     ctx.fillStyle = g;
     ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
   } else if (mode === 'ice-dome') {
-    const g = ctx.createRadialGradient(cx, cy + r * 0.25, r * 0.1, cx, cy, r);
-    g.addColorStop(0, '#ffffff');
-    g.addColorStop(0.58, '#edf6f8');
-    g.addColorStop(0.86, '#cde3e6');
-    g.addColorStop(0.95, '#89b7ba');
+    const g = ctx.createRadialGradient(cx, cy + r * 0.28, r * 0.08, cx, cy, r);
+    g.addColorStop(0, '#f4fafb');
+    g.addColorStop(0.62, '#d5eaed');
+    g.addColorStop(0.88, '#95c1c4');
+    g.addColorStop(0.96, '#487f81');
     g.addColorStop(1, '#ffffff');
     ctx.fillStyle = g;
     ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
 
-    // Chromatic dispersion inner wave rim (matches Image 1)
+    // Crisp chromatic dispersion inner refraction arc (matches minimal glossy reference image)
+    ctx.save();
     ctx.beginPath();
-    ctx.ellipse(cx, cy - r * 0.32, r * 0.84, r * 0.32, Math.sin(t * 0.5) * 0.04, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(0, 68, 67, 0.35)';
-    ctx.lineWidth = Math.max(2, r * 0.018);
+    ctx.ellipse(cx - r * 0.08, cy - r * 0.36, r * 0.72, r * 0.24, -0.35 + Math.sin(t * 0.3) * 0.03, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(0, 66, 65, 0.55)';
+    ctx.lineWidth = Math.max(2.5, r * 0.02);
     ctx.stroke();
+
+    ctx.beginPath();
+    ctx.ellipse(cx - r * 0.08, cy - r * 0.36, r * 0.72, r * 0.24, -0.35 + Math.sin(t * 0.3) * 0.03, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(22, 171, 169, 0.35)';
+    ctx.lineWidth = Math.max(5, r * 0.038);
+    ctx.stroke();
+    ctx.restore();
   } else {
-    // Floating 3D glass bubble (matches Image 2)
-    const g = ctx.createRadialGradient(cx - r * 0.28, cy - r * 0.28, r * 0.05, cx, cy, r);
-    g.addColorStop(0, 'rgba(255, 255, 255, 0.26)');
-    g.addColorStop(0.45, 'rgba(198, 236, 235, 0.08)');
-    g.addColorStop(0.82, 'rgba(0, 44, 44, 0.28)');
-    g.addColorStop(0.96, 'rgba(255, 255, 255, 0.65)');
-    g.addColorStop(1, 'rgba(255, 255, 255, 0.1)');
+    // Minimal studio glass bubble (clean specular rim + transparent center)
+    const g = ctx.createRadialGradient(cx - r * 0.25, cy - r * 0.25, r * 0.1, cx, cy, r);
+    g.addColorStop(0, 'rgba(255, 255, 255, 0.04)');
+    g.addColorStop(0.75, 'rgba(0, 50, 50, 0.14)');
+    g.addColorStop(0.94, 'rgba(255, 255, 255, 0.42)');
+    g.addColorStop(1, 'rgba(255, 255, 255, 0.08)');
     ctx.fillStyle = g;
     ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
   }
 
-  // Top-left crisp specular gloss highlight
-  const spec = ctx.createRadialGradient(cx - r * 0.38, cy - r * 0.42, 0, cx - r * 0.38, cy - r * 0.42, r * 0.52);
-  spec.addColorStop(0, 'rgba(255, 255, 255, 0.38)');
-  spec.addColorStop(0.5, 'rgba(255, 255, 255, 0.08)');
-  spec.addColorStop(1, 'rgba(255, 255, 255, 0)');
-  ctx.fillStyle = spec;
-  ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
-
   ctx.restore();
 
-  // Outer Fresnel rim stroke
+  // Sharp glass rim
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.strokeStyle = mode === 'ice-dome' ? 'rgba(255, 255, 255, 0.92)' : 'rgba(255, 255, 255, 0.35)';
-  ctx.lineWidth = mode === 'ice-dome' ? 2.5 : 1.4;
+  ctx.strokeStyle = mode === 'ice-dome' ? 'rgba(255, 255, 255, 0.92)' : 'rgba(255, 255, 255, 0.36)';
+  ctx.lineWidth = mode === 'ice-dome' ? 2 : 1.25;
   ctx.stroke();
 }
 
@@ -93,47 +92,41 @@ export function UnicornShaderCanvas({ variant = 'hero' }: Props) {
 
     let t = 0;
     const bubbles = [
-      { x: 0.11, y: 0.28, r: 0.19, speed: 0.7 },
-      { x: 0.43, y: 0.44, r: 0.095, speed: 1.0 },
-      { x: 0.63, y: 0.5, r: 0.115, speed: 0.85 },
-      { x: 0.51, y: 0.78, r: 0.085, speed: 1.1 },
-      { x: 0.72, y: 0.29, r: 0.032, speed: 1.4 },
-      { x: 0.36, y: 0.21, r: 0.025, speed: 1.3 },
-      { x: 0.68, y: 0.08, r: 0.11, speed: 0.6 },
+      { x: 0.1, y: 0.24, r: 0.17, speed: 0.5 },
+      { x: 0.72, y: 0.16, r: 0.12, speed: 0.6 },
+      { x: 0.86, y: 0.76, r: 0.14, speed: 0.45 },
     ];
 
     const render = () => {
-      t += 0.01;
+      t += 0.008;
       const bg = ctx.createLinearGradient(0, 0, 0, height);
       if (variant === 'hero') {
-        bg.addColorStop(0, '#002c2c');
-        bg.addColorStop(0.45, '#2b6769');
-        bg.addColorStop(0.78, '#95bec1');
-        bg.addColorStop(1, '#dcebef');
+        bg.addColorStop(0, '#002626');
+        bg.addColorStop(0.42, '#2d686a');
+        bg.addColorStop(0.76, '#a2c8ca');
+        bg.addColorStop(1, '#e8f3f4');
       } else {
-        bg.addColorStop(0, '#003434');
-        bg.addColorStop(0.55, '#0b5c5b');
-        bg.addColorStop(1, '#79aeb0');
+        bg.addColorStop(0, '#003232');
+        bg.addColorStop(0.55, '#075251');
+        bg.addColorStop(1, '#689ea0');
       }
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, width, height);
 
       if (variant === 'hero') {
         const minDim = Math.min(width, height);
-        const topR = minDim * 0.62;
-        const bottomR = minDim * 0.56;
-        drawGlossySphere(ctx, width * 0.5, height * 0.16 + Math.sin(t) * 6, topR, 'dark-teal', t);
-        drawGlossySphere(ctx, width * 0.5, height * 1.12 + Math.cos(t * 0.9) * 6, bottomR, 'ice-dome', t);
+        drawStudioGlassLens(ctx, width * 0.48, height * 0.16 + Math.sin(t) * 4, minDim * 0.62, 'dark-teal', t);
+        drawStudioGlassLens(ctx, width * 0.52, height * 1.06 + Math.cos(t * 0.8) * 4, minDim * 0.58, 'ice-dome', t);
       } else if (variant === 'bubbles') {
         for (let i = 0; i < bubbles.length; i++) {
           const b = bubbles[i];
-          const bx = b.x * width + Math.sin(t * b.speed + i) * 10;
-          const by = b.y * height + Math.cos(t * b.speed + i) * 12;
-          drawGlossySphere(ctx, bx, by, b.r * Math.max(width, height * 1.1), 'bubble', t);
+          const bx = b.x * width + Math.sin(t * b.speed + i) * 8;
+          const by = b.y * height + Math.cos(t * b.speed + i) * 8;
+          drawStudioGlassLens(ctx, bx, by, b.r * Math.max(width, height), 'bubble', t);
         }
       } else {
-        drawGlossySphere(ctx, width * 0.18, height * 0.3 + Math.sin(t) * 12, height * 0.35, 'bubble', t);
-        drawGlossySphere(ctx, width * 0.84, height * 0.72 + Math.cos(t) * 12, height * 0.42, 'bubble', t);
+        drawStudioGlassLens(ctx, width * 0.15, height * 0.25 + Math.sin(t) * 8, height * 0.36, 'bubble', t);
+        drawStudioGlassLens(ctx, width * 0.88, height * 0.78 + Math.cos(t) * 8, height * 0.4, 'bubble', t);
       }
 
       animId = requestAnimationFrame(render);

@@ -35,6 +35,8 @@ export default function App() {
 
   const [patients, setPatients] = useState<any[]>([]);
   const [selectedPatient, setSelectedPatient] = useState<any>(null);
+  const [reminderPatient, setReminderPatient] = useState<any>(null);
+  const [reminderText, setReminderText] = useState('');
   const [doctors, setDoctors] = useState<any[]>([]);
   const [departments, setDepartments] = useState<any[]>([]);
   const [gallery, setGallery] = useState<any[]>([]);
@@ -151,6 +153,30 @@ export default function App() {
   const sendReminder = async (id: number) => {
     await adminFetch(`/admin/appointments/${id}/remind`, { method: 'POST' });
     alert('Reminder notification queued/sent to patient.');
+  };
+
+  const openWhatsApp = (phone: string, text: string) => {
+    const digits = phone.replace(/\D/g, '');
+    const intl = digits.length === 10 ? `91${digits}` : digits;
+    window.open(`https://wa.me/${intl}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+  };
+
+  const openPatientCheckupReminder = (patient: any) => {
+    setReminderPatient(patient);
+    setReminderText(
+      `Hello ${patient.full_name}, this is Dhanya Medical Centre (Velapadi, Vellore). It is a good time to check your body and book your routine health & orthopedic/wellness appointment. Book online or call +91 98943 99326.`
+    );
+  };
+
+  const submitPatientReminder = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!reminderPatient) return;
+    await adminFetch(`/admin/patients/${reminderPatient.id}/remind`, {
+      method: 'POST',
+      body: JSON.stringify({ message: reminderText }),
+    });
+    openWhatsApp(reminderPatient.phone, reminderText);
+    setReminderPatient(null);
   };
 
   const createDoctor = async (e: React.FormEvent) => {
@@ -419,6 +445,18 @@ export default function App() {
                         <button type="button" className="btn-danger" onClick={() => updateApptStatus(a.id, { status: 'REJECTED' })}>Reject</button>
                         <button type="button" className="btn-soft" onClick={() => openApptDetails(a)}>Manage / Reschedule</button>
                         <button type="button" className="btn-soft" onClick={() => sendReminder(a.id)}>Remind</button>
+                        <button
+                          type="button"
+                          className="btn-primary"
+                          onClick={() =>
+                            openWhatsApp(
+                              a.patient_phone,
+                              `Hello ${a.patient_name}, update from Dhanya Medical Centre (Velapadi, Vellore):\n• Booking Ref: ${a.booking_ref}\n• Status: ${a.status}\n• Doctor: ${a.doctor_name}\n• Date: ${a.appointment_date}\n• Time Slot: ${a.time_slot}\n\nAddress: No. 19, Pillaiyar Koil St, Velapadi, Vellore 632001.`
+                            )
+                          }
+                        >
+                          WhatsApp
+                        </button>
                       </td>
                     </tr>
                   ))}
@@ -506,7 +544,7 @@ export default function App() {
                       <td>{p.age} / {p.gender}</td>
                       <td>{p.phone}</td>
                       <td>{p.email}</td>
-                      <td>
+                      <td style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
                         <button
                           type="button"
                           className="btn-soft"
@@ -514,12 +552,62 @@ export default function App() {
                         >
                           View Profile
                         </button>
+                        <button
+                          type="button"
+                          className="btn-primary"
+                          onClick={() => openPatientCheckupReminder(p)}
+                        >
+                          Send Checkup Reminder
+                        </button>
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
+            {reminderPatient && (
+              <form onSubmit={submitPatientReminder} className="admin-card" style={{ border: '2px solid #16aba9' }}>
+                <h2 style={{ marginTop: 0, color: '#005453' }}>
+                  Send Body Checkup &amp; Appointment Reminder — {reminderPatient.full_name}
+                </h2>
+                <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.75rem' }}>
+                  <button
+                    type="button"
+                    className="btn-soft"
+                    onClick={() =>
+                      setReminderText(
+                        `Hello ${reminderPatient.full_name}, it is time to check your body and book your routine wellness & lab screening at Dhanya Medical Centre, Velapadi, Vellore. Call +91 98943 99326.`
+                      )
+                    }
+                  >
+                    Body &amp; Wellness Checkup
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-soft"
+                    onClick={() =>
+                      setReminderText(
+                        `Hello ${reminderPatient.full_name}, friendly reminder for your Orthopedic & Joint Care follow-up at Dhanya Medical Centre, Vellore. Book your slot anytime or call +91 98943 99326.`
+                      )
+                    }
+                  >
+                    Orthopedic Follow-up
+                  </button>
+                </div>
+                <textarea
+                  rows={3}
+                  className="admin-input"
+                  value={reminderText}
+                  onChange={(e) => setReminderText(e.target.value)}
+                  required
+                  style={{ marginBottom: '0.85rem' }}
+                />
+                <div style={{ display: 'flex', gap: '0.65rem' }}>
+                  <button type="submit" className="btn-primary">Send Notification &amp; Open WhatsApp</button>
+                  <button type="button" className="btn-soft" onClick={() => setReminderPatient(null)}>Cancel</button>
+                </div>
+              </form>
+            )}
             {selectedPatient && (
               <div className="admin-card">
                 <h2 style={{ marginTop: 0, color: '#005453' }}>{selectedPatient.patient.full_name} — Profile &amp; History</h2>

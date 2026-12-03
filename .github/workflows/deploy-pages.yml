@@ -1,4 +1,4 @@
-name: Deploy Public Hospital Website to GitHub Pages
+name: Deploy Public Website & Admin Dashboard to GitHub Pages
 
 on:
   push:
@@ -25,22 +25,35 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: "npm"
-          cache-dependency-path: "public-web/package-lock.json"
 
-      - name: Install & Build Public Website
+      - name: Build Public Hospital Website
         working-directory: public-web
         env:
           VITE_BASE_PATH: "/dhanya-medical-centre/"
         run: |
           npm ci
           npm run build
-          cp dist/index.html dist/404.html
+
+      - name: Build Hospital Admin Dashboard
+        working-directory: admin-dashboard
+        env:
+          VITE_BASE_PATH: "/dhanya-medical-centre/admin/"
+        run: |
+          npm ci
+          npm run build
+
+      - name: Assemble Combined Pages Artifact
+        run: |
+          rm -rf pages-dist
+          mkdir -p pages-dist/admin
+          cp -r public-web/dist/* pages-dist/
+          cp pages-dist/index.html pages-dist/404.html
+          cp -r admin-dashboard/dist/* pages-dist/admin/
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: public-web/dist
+          path: pages-dist
 
   deploy:
     environment:

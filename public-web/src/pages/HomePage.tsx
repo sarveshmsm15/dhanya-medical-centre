@@ -35,6 +35,12 @@ const IMG_BASE = `${import.meta.env.BASE_URL}images/`;
 
 const KEY_PILLARS = [
   {
+    label: 'In-House Diagnostics',
+    heading: 'Rapid laboratory clarity',
+    body: 'Clinical pathology and routine diagnostic panels coordinated in-house for timely, accurate treatment decisions.',
+    image: `${IMG_BASE}diagnostics-lab.jpg`,
+  },
+  {
     label: 'Orthopedic Excellence',
     heading: 'A clean surgical track record',
     body: 'Specialized knee replacement, arthroscopy, arthroplasty, and trauma pathways built on clinical rigor so patients recover with certainty.',
@@ -45,12 +51,6 @@ const KEY_PILLARS = [
     heading: 'Dedicated child & family care',
     body: 'Compassionate pediatric consultations, pediatric orthopedics, and primary care for infants, children, and elders in Velapadi.',
     image: `${IMG_BASE}pediatric-clinic.jpg`,
-  },
-  {
-    label: 'In-House Diagnostics',
-    heading: 'Rapid laboratory clarity',
-    body: 'Clinical pathology and routine diagnostic panels coordinated in-house for timely, accurate treatment decisions.',
-    image: `${IMG_BASE}diagnostics-lab.jpg`,
   },
   {
     label: 'Seamless Scheduling',
@@ -244,36 +244,35 @@ export function HomePage() {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(17rem, 1fr))',
-              gap: '2.5rem',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(20rem, 1fr))',
+              gap: '3.5rem',
               alignItems: 'center',
             }}
           >
-            {/* Bottom-left editorial copy (Image 2 & 3) */}
-            <div data-scroll-reveal style={{ alignSelf: 'end', paddingTop: '4rem' }}>
-              <div className="eyebrow-wrappper">
-                <div className="eyebrow_dot" />
-                <span className="is-caption" style={{ color: '#ffffff' }}>WHAT WE DO</span>
-              </div>
-              <h2 className="is-h-s is-text-lab-white" style={{ maxWidth: '24rem' }}>
-                We deliver impact-driven care. From diagnosis to full recovery.
-              </h2>
-            </div>
-
-            {/* Center glossy beveled glass square + circle framing hospital facility (Image 3) */}
-            <div data-scroll-reveal style={{ display: 'flex', justifyContent: 'center' }}>
-              <div className="gloss-frame-square">
+            {/* Left Column: Glossy beveled glass square+circle DIRECTLY ABOVE WHAT WE DO */}
+            <div data-scroll-reveal style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '2.25rem' }}>
+              <div className="gloss-frame-square" style={{ width: 'min(21rem, 78vw)' }}>
                 <div className="gloss-frame-circle">
                   <img
                     src={`${IMG_BASE}orthopedic-suite.jpg`}
                     alt="Dhanya Medical Centre Orthopedic Suite"
-                    style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.92 }}
+                    style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.94 }}
                   />
                 </div>
               </div>
+
+              <div>
+                <div className="eyebrow-wrappper">
+                  <div className="eyebrow_dot" />
+                  <span className="is-caption" style={{ color: '#ffffff' }}>WHAT WE DO</span>
+                </div>
+                <h2 className="is-h-s is-text-lab-white" style={{ maxWidth: '28rem' }}>
+                  We deliver impact-driven care. From diagnosis to full recovery.
+                </h2>
+              </div>
             </div>
 
-            {/* Right hairline-divided stats (Image 2 & 3) */}
+            {/* Right Column: Hairline-divided stats */}
             <div data-scroll-reveal style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
               {[
                 ['Patient Rating (Justdial)', '4.3 / 5'],

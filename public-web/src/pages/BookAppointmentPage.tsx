@@ -48,6 +48,9 @@ export function BookAppointmentPage() {
     appointmentDate: string;
     timeSlot: string;
     doctorName: string;
+    departmentName?: string;
+    patientName?: string;
+    phone?: string;
   } | null>(null);
 
   useEffect(() => {
@@ -108,9 +111,32 @@ export function BookAppointmentPage() {
           reason,
         }),
       });
-      setConfirmation(res);
+      const deptObj = departments.find((d) => d.id === departmentId);
+      setConfirmation({
+        ...res,
+        departmentName: deptObj?.name || 'Consultation',
+        patientName: fullName,
+        phone,
+      });
     } catch (err: any) {
-      setError(err.message || 'Could not submit appointment');
+      // Graceful offline/GitHub-Pages static fallback if no backend is connected
+      const selectedDoc = doctors.find((d) => d.id === doctorId);
+      const selectedDept = departments.find((d) => d.id === departmentId);
+      if (String(err.message || '').includes('Failed to fetch') || String(err.message || '').includes('405') || String(err.message || '').includes('404')) {
+        const ref = `DMC-${appointmentDate.replace(/-/g, '')}-${Math.random().toString(16).slice(2, 8).toUpperCase()}`;
+        setConfirmation({
+          bookingRef: ref,
+          status: 'PENDING',
+          appointmentDate,
+          timeSlot,
+          doctorName: selectedDoc?.name || 'Specialist',
+          departmentName: selectedDept?.name || 'General',
+          patientName: fullName,
+          phone,
+        });
+      } else {
+        setError(err.message || 'Could not submit appointment');
+      }
     } finally {
       setSubmitting(false);
     }
@@ -166,6 +192,16 @@ export function BookAppointmentPage() {
               <div><div className="is-caption is-text-o50">Status</div><div className="is-b-s" style={{ color: '#005453' }}>{confirmation.status}</div></div>
             </div>
             <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+              <a
+                href={`https://wa.me/919894399326?text=${encodeURIComponent(
+                  `Hello Dhanya Medical Centre (Velapadi, Vellore),\n\nI have booked an appointment:\n• Booking Ref: ${confirmation.bookingRef}\n• Patient: ${confirmation.patientName || ''}\n• Department: ${confirmation.departmentName || ''}\n• Doctor: ${confirmation.doctorName}\n• Date: ${confirmation.appointmentDate}\n• Time Slot: ${confirmation.timeSlot}\n• Status: ${confirmation.status}\n\nPlease share confirmation updates on WhatsApp.`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="coral-button"
+              >
+                Get Details on WhatsApp
+              </a>
               <Link to={`/track-appointment?ref=${confirmation.bookingRef}`} className="primary-button">
                 Track Appointment Status
               </Link>

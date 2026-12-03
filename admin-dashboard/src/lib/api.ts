@@ -1,4 +1,4 @@
-const API_BASE = '/api';
+const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
 export async function adminFetch<T>(path: string, options?: RequestInit): Promise<T> {
   const token = localStorage.getItem('dhanya_admin_token');

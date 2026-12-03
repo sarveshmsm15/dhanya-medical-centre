@@ -36,11 +36,33 @@ export function Navbar() {
     return () => window.removeEventListener('scroll', checkTheme);
   }, [location.pathname]);
 
+  const pillStyle: React.CSSProperties = {
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: '2.5rem',
+    padding: '0 1.05rem',
+    borderRadius: '999px',
+    background: onLight ? '#ffffff' : 'rgba(230, 239, 239, 0.14)',
+    border: onLight ? '1px solid #e5e5e5' : '1px solid rgba(255, 255, 255, 0.22)',
+    backdropFilter: onLight ? 'none' : 'blur(16px)',
+    WebkitBackdropFilter: onLight ? 'none' : 'blur(16px)',
+    boxShadow: onLight
+      ? '0 4px 14px rgba(0, 84, 83, 0.06)'
+      : 'inset -1px 1px 2px rgba(255, 255, 255, 0.2), 0 8px 20px rgba(0, 30, 30, 0.16)',
+    color: 'inherit',
+    textDecoration: 'none',
+    fontSize: '0.82rem',
+    fontWeight: 500,
+    whiteSpace: 'nowrap',
+    cursor: 'pointer',
+    transition: 'all 0.25s ease',
+  };
+
   return (
     <>
       <header className={`nav_component ${onLight ? 'is-nav-on-light' : ''}`}>
         <Link to="/" className="nav_brand" aria-label="Dhanya Medical Centre Home">
-          {/* Polpharma-style geometric square+circle emblem */}
           <svg width="42" height="22" viewBox="0 0 42 22" fill="none" aria-hidden="true">
             <path
               d="M21 2.8C21 1.25 19.75 0 18.2 0H2.8C1.25 0 0 1.25 0 2.8V19.2C0 20.75 1.25 22 2.8 22H18.2C19.75 22 21 20.75 21 19.2V2.8ZM10.5 18.8C6.35 18.8 3 15.4 3 11C3 6.6 6.35 3.2 10.5 3.2C14.65 3.2 18 6.6 18 11C18 15.4 14.65 18.8 10.5 18.8Z"
@@ -55,37 +77,15 @@ export function Navbar() {
         </Link>
 
         <div className="nav_right_cluster">
-          <nav aria-label="Main navigation" className="nav_menu">
-            <div aria-hidden="true" className="nav_menu-blur" />
-            <svg className="nav_menu-bg" viewBox="0 0 544 42" preserveAspectRatio="none" aria-hidden="true">
-              <defs>
-                <filter id="navInnerShadow" colorInterpolationFilters="sRGB">
-                  <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha" />
-                  <feOffset dx="-1.12875" dy="1.12875" />
-                  <feGaussianBlur stdDeviation="1.12875" />
-                  <feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1" />
-                  <feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.15 0" />
-                  <feBlend mode="normal" in2="SourceGraphic" />
-                </filter>
-              </defs>
-              <path
-                className="nav_menu-shape is-frost"
-                d="M21 0.5H95C102.252 0.5 108.624 4.26553 112.269 9.9502C114.196 12.9561 117.278 15.5 121 15.5C124.722 15.5 127.804 12.9561 129.731 9.9502C133.376 4.26553 139.748 0.5 147 0.5H198C205.252 0.5 211.624 4.26553 215.269 9.9502C217.196 12.9561 220.278 15.5 224 15.5C227.722 15.5 230.804 12.9561 232.731 9.9502C236.376 4.26553 242.748 0.5 250 0.5H326C333.252 0.5 339.624 4.26553 343.269 9.9502C345.196 12.9561 348.278 15.5 352 15.5C355.722 15.5 358.804 12.9561 360.731 9.9502C364.376 4.26553 370.748 0.5 378 0.5H424C431.252 0.5 437.624 4.26553 441.269 9.9502C443.196 12.9561 446.278 15.5 450 15.5C453.722 15.5 456.804 12.9561 458.731 9.9502C462.262 4.44305 468.353 0.736825 475.323 0.510742L476 0.5H523C534.322 0.5 543.5 9.67816 543.5 21C543.5 32.3218 534.322 41.5 523 41.5H476C468.748 41.5 462.376 37.7345 458.731 32.0498C456.804 29.0439 453.722 26.5 450 26.5C446.278 26.5 443.196 29.0439 441.269 32.0498C437.624 37.7345 431.252 41.5 424 41.5H378C370.748 41.5 364.376 37.7345 360.731 32.0498C358.804 29.0439 355.722 26.5 352 26.5C348.278 26.5 345.196 29.0439 343.269 32.0498C339.624 37.7345 333.252 41.5 326 41.5H250C242.748 41.5 236.376 37.7345 232.731 32.0498C230.804 29.0439 227.722 26.5 224 26.5C220.278 26.5 217.196 29.0439 215.269 32.0498C211.624 37.7345 205.252 41.5 198 41.5H147C139.748 41.5 133.376 37.7345 129.731 32.0498C127.804 29.0439 124.722 26.5 121 26.5C117.278 26.5 114.196 29.0439 112.269 32.0498C108.624 37.7345 102.252 41.5 95 41.5H21C9.67816 41.5 0.5 32.3218 0.5 21C0.5 9.67816 9.67816 0.5 21 0.5Z"
-              />
-              <path
-                className="nav_menu-shape is-plain"
-                d="M21 0.5H95C102.252 0.5 108.624 4.26553 112.269 9.9502C114.196 12.9561 117.278 15.5 121 15.5C124.722 15.5 127.804 12.9561 129.731 9.9502C133.376 4.26553 139.748 0.5 147 0.5H198C205.252 0.5 211.624 4.26553 215.269 9.9502C217.196 12.9561 220.278 15.5 224 15.5C227.722 15.5 230.804 12.9561 232.731 9.9502C236.376 4.26553 242.748 0.5 250 0.5H326C333.252 0.5 339.624 4.26553 343.269 9.9502C345.196 12.9561 348.278 15.5 352 15.5C355.722 15.5 358.804 12.9561 360.731 9.9502C364.376 4.26553 370.748 0.5 378 0.5H424C431.252 0.5 437.624 4.26553 441.269 9.9502C443.196 12.9561 446.278 15.5 450 15.5C453.722 15.5 456.804 12.9561 458.731 9.9502C462.262 4.44305 468.353 0.736825 475.323 0.510742L476 0.5H523C534.322 0.5 543.5 9.67816 543.5 21C543.5 32.3218 534.322 41.5 523 41.5H476C468.748 41.5 462.376 37.7345 458.731 32.0498C456.804 29.0439 453.722 26.5 450 26.5C446.278 26.5 443.196 29.0439 441.269 32.0498C437.624 37.7345 431.252 41.5 424 41.5H378C370.748 41.5 364.376 37.7345 360.731 32.0498C358.804 29.0439 355.722 26.5 352 26.5C348.278 26.5 345.196 29.0439 343.269 32.0498C339.624 37.7345 333.252 41.5 326 41.5H250C242.748 41.5 236.376 37.7345 232.731 32.0498C230.804 29.0439 227.722 26.5 224 26.5C220.278 26.5 217.196 29.0439 215.269 32.0498C211.624 37.7345 205.252 41.5 198 41.5H147C139.748 41.5 133.376 37.7345 129.731 32.0498C127.804 29.0439 124.722 26.5 121 26.5C117.278 26.5 114.196 29.0439 112.269 32.0498C108.624 37.7345 102.252 41.5 95 41.5H21C9.67816 41.5 0.5 32.3218 0.5 21C0.5 9.67816 9.67816 0.5 21 0.5Z"
-              />
-            </svg>
-
+          <nav aria-label="Main navigation" className="nav_menu_pills">
             <div style={{ position: 'relative' }}>
               <button
                 type="button"
                 onClick={() => setDropdownOpen((o) => !o)}
-                className="nav_link"
+                style={{ ...pillStyle, gap: '0.35rem', fontFamily: 'inherit' }}
                 aria-expanded={dropdownOpen}
               >
-                Hospital
+                <span>Hospital</span>
                 <ChevronDown size={13} style={{ transform: dropdownOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
               </button>
               {dropdownOpen && (
@@ -115,13 +115,12 @@ export function Navbar() {
               )}
             </div>
 
-            <Link to="/departments" className="nav_link">Departments</Link>
-            <Link to="/doctors" className="nav_link">Doctors</Link>
-            <Link to="/track-appointment" className="nav_link">Track</Link>
-            <Link to="/contact" className="nav_link">Contact</Link>
+            <Link to="/departments" style={pillStyle}>Departments</Link>
+            <Link to="/doctors" style={pillStyle}>Doctors</Link>
+            <Link to="/track-appointment" style={pillStyle}>Track</Link>
+            <Link to="/contact" style={pillStyle}>Contact</Link>
           </nav>
 
-          {/* Coral-Red CTA matching Screenshots 1–7 */}
           <Link to="/book-appointment" className="coral-button">
             Book Now
           </Link>
@@ -147,7 +146,13 @@ export function Navbar() {
       </header>
 
       <style>{`
+        .nav_menu_pills {
+          display: flex;
+          align-items: center;
+          gap: 0.35rem;
+        }
         @media (max-width: 991px) {
+          .nav_menu_pills { display: none !important; }
           .mobile-menu-toggle { display: inline-flex !important; }
         }
       `}</style>

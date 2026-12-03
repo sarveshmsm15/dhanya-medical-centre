@@ -332,6 +332,41 @@ adminRouter.patch('/patients/:id', (req, res) => {
   res.json({ ok: true });
 });
 
+adminRouter.post('/patients/:id/remind', async (req, res) => {
+  const id = Number(req.params.id);
+  const patient = db.prepare('SELECT id, full_name, email, phone FROM patients WHERE id = ?').get(id) as any;
+  if (!patient) {
+    res.status(404).json({ error: 'Patient not found' });
+    return;
+  }
+
+  const customMessage = sanitizeText(
+    String(
+      req.body?.message ||
+        `Hello ${patient.full_name}, it is time for your routine body & wellness checkup at Dhanya Medical Centre, Velapadi, Vellore. Book your appointment online or call +91 98943 99326.`
+    )
+  );
+
+  await dispatchNotification({
+    recipientType: 'PATIENT',
+    recipientEmail: patient.email,
+    recipientPhone: patient.phone,
+    subject: 'Health Checkup & Appointment Reminder | Dhanya Medical Centre, Vellore',
+    message: customMessage,
+  });
+
+  logAudit({
+    user: req.user,
+    action: 'PATIENT_HEALTH_REMINDER_SENT',
+    resourceType: 'patient',
+    resourceId: id,
+    details: { message: customMessage },
+    ipAddress: req.ip,
+  });
+
+  res.json({ ok: true, message: customMessage });
+});
+
 // Doctors CRUD
 adminRouter.get('/doctors', (_req, res) => {
   const rows = db
