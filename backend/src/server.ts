@@ -73,7 +73,11 @@ app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser(process.env.COOKIE_SECRET || 'dev-cookie-secret'));
 
 // Serve uploaded gallery images safely (no directory listing)
-app.use('/uploads', express.static(path.resolve(process.cwd(), 'uploads'), { index: false }));
+const staticUploadDir =
+  process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME
+    ? '/tmp/uploads'
+    : path.resolve(process.cwd(), 'uploads');
+app.use('/uploads', express.static(staticUploadDir, { index: false }));
 
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', service: 'dhanya-medical-centre-api' });

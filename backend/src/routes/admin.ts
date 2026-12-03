@@ -15,7 +15,8 @@ export const adminRouter = Router();
 
 adminRouter.use(requireAuth, requireRole('SUPER_ADMIN', 'ADMIN', 'DOCTOR', 'RECEPTIONIST'));
 
-const uploadDir = path.resolve(process.cwd(), 'uploads');
+const isServerless = Boolean(process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME);
+const uploadDir = isServerless ? '/tmp/uploads' : path.resolve(process.cwd(), 'uploads');
 if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
 }
