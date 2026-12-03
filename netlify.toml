@@ -1,7 +1,7 @@
 [build]
   base = "backend"
   publish = "public"
-  command = "npm ci && npm run build"
+  command = "npm ci --include=dev && npm run build"
 
 [functions]
   directory = "netlify/functions"
